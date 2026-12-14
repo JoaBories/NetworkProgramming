@@ -1,4 +1,4 @@
-#include "Chat.h"
+#include "Tchat.h"
 
 #include "Net.h"
 #include "raylib.h"
@@ -13,43 +13,50 @@ namespace
     }
 }
 
-void Chat::resetBlink(const bool newBlink)
+void Tchat::resetBlink(const bool newBlink)
 {
     mBlink = newBlink;
     mBlinkTime = 0.5f;
 }
 
-void Chat::removeLastLine()
+void Tchat::removeLastLine()
 {
     mChat.erase(mChat.end() - 1);
 }
 
-void Chat::addLine(std::string text, Color color)
+void Tchat::addLine(std::string text, Color color)
 {
     mChat.emplace_back(text, color);
 }
 
-void Chat::drawLine(std::string text, float y, Color color) const
+void Tchat::drawLine(std::string text, float y, Color color) const
 {
     DrawTextEx(mTheme.textFont, text.c_str(), { 10.0f, y}, mTheme.textSize, 1.0f, color == BLANK ? mTheme.textColor : color);
 }
 
-Chat::Chat(const theme& theme, const serverStatus& status) : 
+Tchat::Tchat(const theme& theme, const serverStatus& status) : 
     mStatus(status), mTheme(theme)
 {
     mSet = SDLNet_AllocSocketSet(1);
     addLine("! Welcome to KiliChat !", GREEN);
+    
+    mCatAssets.reserve(3);
+    mCatAssets.emplace_back("StylishDuck", 1);
+    mCatAssets.emplace_back("Duck", 1);
+    mCatAssets.emplace_back("FestivDuck", 1);
 }
 
-Chat::~Chat()
+Tchat::~Tchat()
 {
     if (mStatus)
     {
         Net::sendMessage("/disconnect", mServerSocket);
     }
+    
+    mCatAssets.clear();
 }
 
-void Chat::submit(const std::string& input)
+void Tchat::submit(const std::string& input)
 {
     if (input.empty()) return;
     
@@ -152,7 +159,7 @@ void Chat::submit(const std::string& input)
     }
 }
 
-void Chat::update()
+void Tchat::update()
 {
     if (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL))
     {
@@ -160,7 +167,7 @@ void Chat::update()
         {
             std::string clip = GetClipboardText();
             mTyping.insert(mTypingPos, clip);
-            mTypingPos += clip.length();
+            mTypingPos += (uint32_t)clip.length();
         }
         else if (IsKeyPressed(KEY_C))
         {
@@ -207,7 +214,7 @@ void Chat::update()
     if (IsKeyPressed(KEY_UP) && !mLastTyping.empty())
     {
         mTyping = mLastTyping;
-        mTypingPos = mTyping.length();
+        mTypingPos = (uint32_t)mTyping.length();
     }
     
     if (IsKeyPressed(KEY_ENTER))
@@ -240,7 +247,7 @@ void Chat::update()
     if (mBlinkTime <= 0) resetBlink(!mBlink);
 }
 
-void Chat::draw() const
+void Tchat::draw() const
 {
     const float h = static_cast<float>(GetScreenHeight());
     const float w = static_cast<float>(GetScreenWidth());

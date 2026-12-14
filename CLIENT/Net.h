@@ -1,6 +1,5 @@
 #pragma once
 #include <iostream>
-#include <raylib.h>
 #include <SDL_net.h>
 #include <string>
 
@@ -8,7 +7,7 @@ namespace Net
 {
     inline bool sendTo(const TCPsocket dest, const std::string& msg)
     {
-        const int bytesSent = SDLNet_TCP_Send(dest, msg.c_str(), msg.length() + 1);
+        const int bytesSent = SDLNet_TCP_Send(dest, msg.c_str(), (int)msg.length() + 1);
         if (bytesSent < msg.length()+ 1) {
             std::cerr << "SDLNet TCP Send error: " << SDLNet_GetError() << '\n';
             return false;

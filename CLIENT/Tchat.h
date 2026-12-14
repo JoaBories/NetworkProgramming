@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "Cat.h"
 #include "SDL.h"
 
 struct line
@@ -41,11 +42,12 @@ struct serverStatus
     explicit operator bool() const { return connected; }
 };
 
-class Chat
+class Tchat
 {
 private:
     serverStatus mStatus;
     std::vector<line> mChat;
+    std::vector<CatAsset> mCatAssets;
     std::string mTyping{};
     std::string mLastTyping{};
     uint32_t mTypingPos{0};
@@ -68,8 +70,8 @@ private:
     void drawLine(std::string text, float y, Color color) const;
     
 public:
-    Chat(const theme& theme, const serverStatus& status);
-    ~Chat();
+    Tchat(const theme& theme, const serverStatus& status);
+    ~Tchat();
     void submit(const std::string& input);
     
     void update();

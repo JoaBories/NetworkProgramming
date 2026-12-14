@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 
-#include "Chat.h"
+#include "Tchat.h"
 #include "Utils.h"
 #include "Net.h"
 
@@ -40,7 +40,7 @@ int main(int argc, char* argv[]) {
 	
 	serverStatus status { "localhost", 4242, false };
 	
-	Chat* chat = new Chat(darkTheme, status);
+	Tchat* chat = new Tchat(darkTheme, status);
 
 	std::cout << "Kili Chat client init !\n";
 	
