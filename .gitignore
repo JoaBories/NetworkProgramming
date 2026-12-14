@@ -1,36 +1,13 @@
-# Prerequisites
-*.d
+# Binaries
+/bin-int
+/bin
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# vs2022 solution
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
 
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-
-# Executables
-*.exe
-*.out
-*.app
-CLIENT/.vs/SimpleClient/v17/Browse.VC.opendb
-SERVER/.vs/SimpleServer/v17/Browse.VC.opendb
-*/.idea
-*/.vs
-*/Debug
-*/x64
+# IDE files
+.idea
+.vs
