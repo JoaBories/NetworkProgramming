@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include <SDL_net.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "Cat.h"
@@ -47,9 +48,14 @@ class Tchat
 private:
     serverStatus mStatus;
     std::vector<line> mChat;
-    std::vector<CatAsset> mCatAssets;
+    std::unordered_map<std::string, CatAsset*> mCatAssets;
+    std::unordered_map<std::string, Cat> mCats;
     std::string mTyping{};
     std::string mLastTyping{};
+    
+    std::string mCurrentSkin;
+    std::string mPseudo;
+    
     uint32_t mTypingPos{0};
     theme mTheme;
     
@@ -68,6 +74,9 @@ private:
     void removeLastLine();
     void addLine(std::string text, Color color = BLANK);
     void drawLine(std::string text, float y, Color color) const;
+    void tapCat();
+    void reicvFromServer();
+    Vector2 randomCatPos();
     
 public:
     Tchat(const theme& theme, const serverStatus& status);

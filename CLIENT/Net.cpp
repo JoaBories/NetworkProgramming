@@ -27,11 +27,6 @@ namespace Net
         SDLNet_TCP_Close(socket);
     }
 
-    bool sendMessageToServer(const std::string& message, const TCPsocket& serverSocket)
-    {
-        return sendMessage(message, serverSocket);
-    }
-
     bool sendMessage(const std::string& message, const TCPsocket socket)
     {
         if (sendTo(socket, message))

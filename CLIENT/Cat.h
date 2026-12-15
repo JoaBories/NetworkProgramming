@@ -3,18 +3,20 @@
 #include <string>
 #include <vector>
 
+constexpr int catSize = 150;
+
 class CatAsset
 {
 private:
-    Texture idle;
-    std::vector<Texture> tapTextures;
+    Texture mIdle;
+    std::vector<Texture> mTaps;
     
 public:
     CatAsset(const std::string& name, int tapNumber);
     ~CatAsset();
 
-    [[nodiscard]] Texture getIdle() const { return idle; }
-    [[nodiscard]] Texture getTap(const int tapIndex) const { return tapTextures[tapIndex%tapTextures.size()]; }
+    [[nodiscard]] Texture getIdle() const { return mIdle; }
+    [[nodiscard]] Texture getTap(const int tapIndex) const { return mTaps[tapIndex%mTaps.size()]; }
 };
 
 class Cat
@@ -26,9 +28,12 @@ private:
     int mTapIndex;
     
 public:
+    Cat() = default;
     Cat(CatAsset* asset, Vector2 position);
     
     void draw() const;
     void update();
     void tap();
+    
+    void setAsset(CatAsset* asset) { mAsset = asset; }
 };

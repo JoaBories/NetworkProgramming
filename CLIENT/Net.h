@@ -26,6 +26,4 @@ namespace Net
     bool connectToServer(const char* ip, uint16_t port, TCPsocket& outSocket, IPaddress& outIpAddress);
     bool sendMessage(const std::string& message, TCPsocket socket);
     void closeConnection(const TCPsocket& socket);
-    
-    bool sendMessageToServer(const std::string& message, const TCPsocket& serverSocket);
 };

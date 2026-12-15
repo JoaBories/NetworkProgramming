@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "Net.h"
+#include "Utils.h"
 
 //======================================
 //  _____ ___________ _   _ ___________ 
@@ -22,13 +23,19 @@ struct messageLog
 	std::string pseudo;
 };
 
+struct userInfo
+{
+	TCPsocket clientSocket;
+	std::string skinName;
+};
+
 IPaddress serverIp;
 TCPsocket serverSocket;
 uint16_t usingPort = 4242;
 SDLNet_SocketSet socketSet;
 
 std::vector<messageLog> Log;
-std::unordered_map<std::string, TCPsocket> Users;
+std::unordered_map<std::string, userInfo> Users;
 
 void sendAll(const std::string& message);
 void disconnect(const TCPsocket& clientSocket, const std::string& pseudo);
@@ -93,25 +100,34 @@ int main(int argc, char* argv[])
 			if (clientSocket) {
 				std::cout << "A client reached the server!\n";
 			
-				std::string pseudo = Net::receiveFrom(clientSocket);
-				if (!pseudo.empty() && !Users.contains(pseudo))
+				std::string msg = Net::receiveFrom(clientSocket);
+				std::vector<std::string> command = Utils::breakString(msg, ' ');
+				if (command[0] == "/connect" && command.size() > 2)
 				{
-					bool serverFull = SDLNet_TCP_AddSocket(socketSet, clientSocket) == -1;
-					if (!serverFull)
+					if (!command[1].empty() && !Users.contains(command[1]))
 					{
-						Users[pseudo] = clientSocket;
-						Net::sendVerification(clientSocket, true);
-						std::cout << pseudo << " has joined !\n";
-						sendAll(pseudo + " has joined !");
+						bool serverFull = SDLNet_TCP_AddSocket(socketSet, clientSocket) == -1;
+						if (!serverFull)
+						{
+							Net::sendVerification(clientSocket, true);
+							std::cout << command[1] << " has joined !\n";
+							for (const auto& [pseudo, user] : Users)
+							{
+								Net::sendTo(clientSocket, "/newcat " + pseudo + " " + user.skinName);
+							}
+							
+							sendAll("/newcat " + command[1] + " " + command[2]);
+							Users[command[1]] = { clientSocket, command[2] };
+						}
+						else
+						{
+							Net::sendVerification(clientSocket, false);
+						}
 					}
 					else
 					{
 						Net::sendVerification(clientSocket, false);
 					}
-				}
-				else
-				{
-					Net::sendVerification(clientSocket, false);
 				}
 			}
 		}
@@ -119,40 +135,37 @@ int main(int argc, char* argv[])
 		{ // client inputs
 			if (SDLNet_CheckSockets(socketSet, 1)!=0 && !Users.empty())
 			{
-				for (const auto& [pseudo, socket] : Users)
+				for (const auto& [pseudo, user] : Users)
 				{
-					if (SDLNet_SocketReady(socket))
+					if (SDLNet_SocketReady(user.clientSocket))
 					{
-						std::string msg = Net::receiveFrom(socket);
+						std::string msg = Net::receiveFrom(user.clientSocket);
 						if (msg.empty()) break;
 						std::cout << pseudo << " -: " << msg << '\n';
 						
 						if (msg[0] == '/')
 						{
-							const size_t firstSpace = msg.find_first_of(' ');
-							std::string command;
-							std::string param;
-
-							if (firstSpace != std::string::npos)
+							std::vector<std::string> command = Utils::breakString(msg, ' ');
+							
+							if (command[0] == "/disconnect")
 							{
-								command = msg.substr(0, firstSpace);
-								param = msg.substr(firstSpace+1);
+								Net::sendVerification(user.clientSocket, true);
+								disconnect(user.clientSocket, pseudo);
 							}
-							else
+							else if (command[0] == "/tap")
 							{
-								command = msg;
-								param = "";
+								Net::sendVerification(user.clientSocket, true);
+								sendAll("/tap " + pseudo);
 							}
-
-							if (command == "/disconnect")
+							else if (command[0] == "/skin" && command.size() > 1)
 							{
-								Net::sendVerification(socket, true);
-								disconnect(socket, pseudo);
+								Net::sendVerification(user.clientSocket, true);
+								sendAll("/newcat " + pseudo + " " + command[1]);
 							}
 						}
 						else
 						{
-							Net::sendVerification(socket, true);
+							Net::sendVerification(user.clientSocket, true);
 							sendAll(pseudo + ": " + msg);
 						}
 						
@@ -168,15 +181,15 @@ int main(int argc, char* argv[])
 
 void sendAll(const std::string& message)
 {
-	for (const auto& [pseudo, socket] : Users)
+	for (const auto& [pseudo, user] : Users)
 	{
-		Net::sendTo(socket, message);
+		Net::sendTo(user.clientSocket, message);
 	}
 }
 
 void disconnect(const TCPsocket& clientSocket, const std::string& pseudo)
 {
-	sendAll(pseudo + " has been diconnected");
+	sendAll("/disconnected " + pseudo);
 	Users.erase(pseudo);
 	SDLNet_TCP_DelSocket(socketSet, clientSocket);
 }
