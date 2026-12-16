@@ -106,18 +106,19 @@ int main(int argc, char* argv[])
 				{
 					if (!command[1].empty() && !Users.contains(command[1]))
 					{
-						bool serverFull = SDLNet_TCP_AddSocket(socketSet, clientSocket) == -1;
+						const bool serverFull = SDLNet_TCP_AddSocket(socketSet, clientSocket) == -1;
 						if (!serverFull)
 						{
 							Net::sendVerification(clientSocket, true);
-							std::cout << command[1] << " has joined !\n";
+							Users[command[1]] = { clientSocket, command[2] };
+							
+							sendAll("/newcat " + command[1] + " " + command[2]);
 							for (const auto& [pseudo, user] : Users)
 							{
 								Net::sendTo(clientSocket, "/newcat " + pseudo + " " + user.skinName);
 							}
 							
-							sendAll("/newcat " + command[1] + " " + command[2]);
-							Users[command[1]] = { clientSocket, command[2] };
+							std::cout << command[1] << " has joined !\n";
 						}
 						else
 						{
@@ -141,7 +142,6 @@ int main(int argc, char* argv[])
 					{
 						std::string msg = Net::receiveFrom(user.clientSocket);
 						if (msg.empty()) break;
-						std::cout << pseudo << " -: " << msg << '\n';
 						
 						if (msg[0] == '/')
 						{
@@ -149,22 +149,25 @@ int main(int argc, char* argv[])
 							
 							if (command[0] == "/disconnect")
 							{
+								std::cout << pseudo << " disconnected" << '\n';
 								Net::sendVerification(user.clientSocket, true);
 								disconnect(user.clientSocket, pseudo);
 							}
 							else if (command[0] == "/tap")
 							{
-								Net::sendVerification(user.clientSocket, true);
 								sendAll("/tap " + pseudo);
 							}
 							else if (command[0] == "/skin" && command.size() > 1)
 							{
+								std::cout << pseudo << " switched skin to: " << command[1] << '\n';
 								Net::sendVerification(user.clientSocket, true);
+								if (Users.contains(pseudo)) Users[pseudo].skinName = command[1];
 								sendAll("/newcat " + pseudo + " " + command[1]);
 							}
 						}
 						else
 						{
+							std::cout << pseudo << " -: " << msg << '\n';
 							Net::sendVerification(user.clientSocket, true);
 							sendAll(pseudo + ": " + msg);
 						}

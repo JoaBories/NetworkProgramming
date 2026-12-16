@@ -40,7 +40,7 @@ void Tchat::tapCat()
 {
     if (mStatus)
     {
-        if (Net::sendMessage("/tap", mServerSocket))
+        if (Net::sendTo(mServerSocket, "/tap"))
         {
             return;
         }
@@ -76,7 +76,7 @@ void Tchat::reicvFromServer()
                 }
                 else if (command[0] == "/disconnected" && command.size() > 1) // arg1 = pseudo
                 {
-                    if (mCats.contains(command[1])) mCats.erase(command[2]);
+                    if (mCats.contains(command[1])) mCats.erase(command[1]);
                     addLine(command[1] + " disconnected", RED);
                 }
             }
@@ -157,7 +157,6 @@ void Tchat::submit(const std::string& input)
                 mCurrentSkin = command[1];
                 if (mStatus)
                 {
-                    mCats[mPseudo].setAsset(mCatAssets[command[1]]);
                     Net::sendMessage("/skin " + command[1], mServerSocket);
                 }
                 else
@@ -214,6 +213,7 @@ void Tchat::submit(const std::string& input)
                 mStatus.connected = false;
                 addLine("diconnected from: " + std::string(SDLNet_ResolveIP(&mServerAddress)), GREEN );
                 Net::closeConnection(mServerSocket);
+                mCats.clear();
                 mCats["Offline"] = Cat(mCatAssets[mCurrentSkin], randomCatPos());
             }
             else

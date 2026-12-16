@@ -19,7 +19,11 @@ namespace Net
     {
         char buffer[4096];
         const int bytesRead = SDLNet_TCP_Recv(dest, buffer, sizeof(buffer));
-        if (bytesRead > 0) return buffer;
+        if (bytesRead > 0)
+        {
+            std::cout << "received: " << buffer << '\n';
+            return buffer;
+        }
         return "";
     }
     

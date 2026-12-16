@@ -45,6 +45,20 @@ void Cat::draw() const
 void Cat::update()
 {
     if (mTapping > 0.0f) mTapping -= GetFrameTime();
+    
+    if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+    {
+        Vector2 mousePos = GetMousePosition();
+        float minX = mPosition.x - catSize/2.0f;
+        float minY = mPosition.y - catSize/2.0f;
+        float maxX = mPosition.x + catSize/2.0f;
+        float maxY = mPosition.y + catSize/2.0f;
+    
+        if (mousePos.x > minX && mousePos.x < maxX && mousePos.y > minY && mousePos.y < maxY)
+        {
+            mPosition = mousePos;
+        }
+    }
 }
 
 void Cat::tap()
