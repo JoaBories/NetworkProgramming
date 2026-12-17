@@ -78,7 +78,7 @@ private:
     void addLine(std::string text, Color color = BLANK);
     void drawLine(std::string text, float y, Color color) const;
     void tapCat();
-    void reicvFromServer();
+    void receiveFromServer();
     Vector2 randomCatPos();
     
 public:

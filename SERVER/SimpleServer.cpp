@@ -110,14 +110,13 @@ int main(int argc, char* argv[])
 						if (!serverFull)
 						{
 							Net::sendVerification(clientSocket, true);
-							Users[command[1]] = { clientSocket, command[2] };
+							
+							std::string bundle = command[1] + " " + command[2];
+							for (const auto& [pseudo, user] : Users) bundle += " " + pseudo + " " + user.skinName;
+							Net::sendTo(clientSocket, bundle);
 							
 							sendAll("/newcat " + command[1] + " " + command[2]);
-							for (const auto& [pseudo, user] : Users)
-							{
-								Net::sendTo(clientSocket, "/newcat " + pseudo + " " + user.skinName);
-							}
-							
+							Users[command[1]] = { clientSocket, command[2] };
 							std::cout << command[1] << " has joined !\n";
 						}
 						else

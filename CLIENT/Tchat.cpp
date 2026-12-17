@@ -5,9 +5,10 @@
 #include <algorithm>
 #include <random>
 #include <ranges>
-
 #include "Utils.h"
+
 #define OFFLINE_CAT_PSEUDO "Me"
+#define DEFAULT_SKIN "Duck"
 
 void Tchat::resetBlink(const bool newBlink)
 {
@@ -40,12 +41,12 @@ void Tchat::tapCat()
         }
     }
     
-    if (mCats.contains("Offline")) mCats["Offline"].tap();
+    if (mCats.contains(OFFLINE_CAT_PSEUDO)) mCats[OFFLINE_CAT_PSEUDO].tap();
 }
 
-void Tchat::reicvFromServer()
+void Tchat::receiveFromServer()
 {
-    if (SDLNet_CheckSockets(mSet, 1) == 1)
+    while (SDLNet_CheckSockets(mSet, 1) == 1)
     {
         const std::string msg = Net::receiveFrom(mServerSocket);
         if (!msg.empty())
@@ -55,14 +56,9 @@ void Tchat::reicvFromServer()
                 std::vector<std::string> command = Utils::breakString(msg, ' ');
                 if (command[0] == "/newcat" && command.size() > 2) // arg1 = pseudo, arg2 = skin name
                 {
-                    if (mCats.contains(command[1]))
-                    {
-                        mCats[command[1]].setAsset(mCatAssets[command[2]]);
-                    }
-                    else
-                    {
-                        mCats[command[1]] = Cat(mCatAssets[command[2]], randomCatPos());
-                    }
+                    CatAsset* asset = mCatAssets.contains(command[2]) ? mCatAssets[command[2]] : mCatAssets[DEFAULT_SKIN];
+                    if (mCats.contains(command[1])) mCats[command[1]].setAsset(asset);
+                    else mCats[command[1]] = Cat(asset, randomCatPos());
                 }
                 else if (command[0] == "/tap" && command.size() > 1) // arg1 = pseudo
                 {
@@ -108,7 +104,7 @@ Tchat::Tchat(const theme& theme, const serverStatus& status) :
     mCatAssets["Duck"] = new CatAsset("Duck", 1);
     mCatAssets["FestivDuck"] = new CatAsset("FestivDuck", 1);
     
-    mCurrentSkin = "Duck";
+    mCurrentSkin = DEFAULT_SKIN;
     mCats[OFFLINE_CAT_PSEUDO] = Cat(mCatAssets[mCurrentSkin], randomCatPos());
 }
 
@@ -155,7 +151,7 @@ void Tchat::submit(const std::string& input)
                 }
                 else
                 {
-                    mCats["Offline"].setAsset(mCatAssets[command[1]]);
+                    mCats[OFFLINE_CAT_PSEUDO].setAsset(mCatAssets[command[1]]);
                 }
             }
             else
@@ -183,6 +179,15 @@ void Tchat::submit(const std::string& input)
                 if (Net::sendMessage("/connect " + command[1] + " " + mCurrentSkin, mServerSocket))
                 {
                     mCats.clear();
+
+                    const std::string others = Net::receiveFrom(mServerSocket);
+                    std::vector<std::string> cats = Utils::breakString(others, ' ');
+                    for (size_t i = 0; i < cats.size(); i+=2)
+                    {
+                        CatAsset* asset = mCatAssets.contains(cats[i+1]) ? mCatAssets[cats[i+1]] : mCatAssets[DEFAULT_SKIN];
+                        mCats[cats[i]] = Cat(asset, randomCatPos());
+                    }
+                    
                     mStatus.connected = true;
                     SDLNet_TCP_AddSocket(mSet, mServerSocket);
                     removeLastLine();
@@ -331,7 +336,7 @@ void Tchat::update()
         mChatScroll = std::clamp(mChatScroll + scroll * 20.0f, 0.0f, max);
     }
     
-    reicvFromServer();
+    receiveFromServer();
     
     mBlinkTime -= GetFrameTime();
     if (mBlinkTime <= 0) resetBlink(!mBlink);
