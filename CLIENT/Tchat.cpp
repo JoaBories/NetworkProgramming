@@ -4,16 +4,10 @@
 #include "raylib.h"
 #include <algorithm>
 #include <random>
+#include <ranges>
 
 #include "Utils.h"
-
-namespace
-{
-    bool operator==(const Color& a, const Color& b)
-    {
-        return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
-    }
-}
+#define OFFLINE_CAT_PSEUDO "Me"
 
 void Tchat::resetBlink(const bool newBlink)
 {
@@ -115,7 +109,7 @@ Tchat::Tchat(const theme& theme, const serverStatus& status) :
     mCatAssets["FestivDuck"] = new CatAsset("FestivDuck", 1);
     
     mCurrentSkin = "Duck";
-    mCats["Offline"] = Cat(mCatAssets[mCurrentSkin], randomCatPos());
+    mCats[OFFLINE_CAT_PSEUDO] = Cat(mCatAssets[mCurrentSkin], randomCatPos());
 }
 
 Tchat::~Tchat()
@@ -188,7 +182,7 @@ void Tchat::submit(const std::string& input)
             {
                 if (Net::sendMessage("/connect " + command[1] + " " + mCurrentSkin, mServerSocket))
                 {
-                    mCats.erase("Offline");
+                    mCats.clear();
                     mStatus.connected = true;
                     SDLNet_TCP_AddSocket(mSet, mServerSocket);
                     removeLastLine();
@@ -214,7 +208,7 @@ void Tchat::submit(const std::string& input)
                 addLine("diconnected from: " + std::string(SDLNet_ResolveIP(&mServerAddress)), GREEN );
                 Net::closeConnection(mServerSocket);
                 mCats.clear();
-                mCats["Offline"] = Cat(mCatAssets[mCurrentSkin], randomCatPos());
+                mCats[OFFLINE_CAT_PSEUDO] = Cat(mCatAssets[mCurrentSkin], randomCatPos());
             }
             else
             {
@@ -342,6 +336,43 @@ void Tchat::update()
     mBlinkTime -= GetFrameTime();
     if (mBlinkTime <= 0) resetBlink(!mBlink);
     
+    if (!mGrabbedPseudo.empty())
+    {
+        if (mCats.contains(mGrabbedPseudo) && IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+        {
+            Vector2 position = mCats[mGrabbedPseudo].getPosition() + GetMouseDelta();
+            position = clamp(position, Vector2(10.0f, 10.0f), Vector2((float)GetScreenWidth()-10.0f, (float)GetScreenHeight()-10.0f));
+            
+            mCats[mGrabbedPseudo].setPosition(position);
+        }
+        else
+        {
+            EnableCursor();
+            if (mCats.contains(mGrabbedPseudo)) SetMousePosition((int)mCats[mGrabbedPseudo].getPosition().x, (int)mCats[mGrabbedPseudo].getPosition().y);
+            
+            mGrabbedPseudo.clear();
+        }
+    }
+    else if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+    {
+        const Vector2 mousePos = GetMousePosition();
+        const float minX = mousePos.x - catSize/2.0f;
+        const float minY = mousePos.y - catSize/2.0f;
+        const float maxX = mousePos.x + catSize/2.0f;
+        const float maxY = mousePos.y + catSize/2.0f;
+        
+        for (const auto& [pseudo, cat] : mCats)
+        {
+            const Vector2 pos = cat.getPosition();
+            if (pos.x > minX && pos.x < maxX && pos.y > minY && pos.y < maxY)
+            {
+                mGrabbedPseudo = pseudo;
+                DisableCursor();
+                break;
+            }
+        }
+    }
+    
     for (auto& cat : mCats)
     {
         cat.second.update();
@@ -378,8 +409,8 @@ void Tchat::draw() const
     const float serverTextSize = MeasureTextEx(mTheme.textFont, server.c_str(), mTheme.textSize, 1.0f).x;
     DrawTextEx(mTheme.textFont, server.c_str(), { w-serverTextSize-20.0f, h*0.925f }, mTheme.textSize, 1.0f, mStatus ? GREEN : RED);
     
-    for (const auto& cat : mCats)
+    for (const auto& [pseudo, cat] : mCats | std::views::reverse)
     {
-        cat.second.draw();
+        cat.draw(mTheme.textFont, pseudo);
     }
 }

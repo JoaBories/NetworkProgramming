@@ -48,10 +48,11 @@ class Tchat
 private:
     serverStatus mStatus;
     std::vector<line> mChat;
-    std::unordered_map<std::string, CatAsset*> mCatAssets;
-    std::unordered_map<std::string, Cat> mCats;
     std::string mTyping{};
     std::string mLastTyping{};
+    
+    std::unordered_map<std::string, CatAsset*> mCatAssets;
+    std::unordered_map<std::string, Cat> mCats;
     
     std::string mCurrentSkin;
     std::string mPseudo;
@@ -65,6 +66,8 @@ private:
     bool mBlink{false};
     
     float mChatScroll{0.0f};
+    
+    std::string mGrabbedPseudo;
     
     SDLNet_SocketSet mSet;
     TCPsocket mServerSocket;

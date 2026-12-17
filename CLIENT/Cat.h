@@ -31,9 +31,12 @@ public:
     Cat() = default;
     Cat(CatAsset* asset, Vector2 position);
     
-    void draw() const;
+    void draw(const Font& font, const std::string& pseudo) const;
     void update();
     void tap();
     
     void setAsset(CatAsset* asset) { mAsset = asset; }
+    
+    void setPosition(Vector2 newPosition) { mPosition = newPosition; }
+    Vector2 getPosition() const { return mPosition; }
 };

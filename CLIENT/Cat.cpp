@@ -1,4 +1,5 @@
 #include "Cat.h"
+#include "Utils.h"
 
 namespace
 {
@@ -35,30 +36,19 @@ Cat::Cat(CatAsset* asset, const Vector2 position) :
 {
 }
 
-void Cat::draw() const
+void Cat::draw(const Font& font, const std::string& pseudo) const
 {
     const Rectangle rect = { mPosition.x, mPosition.y, catSize, catSize };
     const Texture texture = mTapping > 0.0f ? mAsset->getTap(mTapIndex) : mAsset->getIdle();
     DrawTexturePro(texture, { 0, 0, (float)texture.width, (float)texture.height }, rect, { rect.width * 0.5f, rect.height * 0.5f }, 0, WHITE);
+
+    const Vector2 textSize = MeasureTextEx(font, pseudo.c_str(), 24, 1.0f);
+    DrawTextEx(font, pseudo.c_str(), mPosition - Vector2(0, catSize/2.0f) - textSize/2.0f, 24.0f, 1.0f, WHITE);
 }
 
 void Cat::update()
 {
     if (mTapping > 0.0f) mTapping -= GetFrameTime();
-    
-    if (IsMouseButtonDown(MOUSE_LEFT_BUTTON))
-    {
-        Vector2 mousePos = GetMousePosition();
-        float minX = mPosition.x - catSize/2.0f;
-        float minY = mPosition.y - catSize/2.0f;
-        float maxX = mPosition.x + catSize/2.0f;
-        float maxY = mPosition.y + catSize/2.0f;
-    
-        if (mousePos.x > minX && mousePos.x < maxX && mousePos.y > minY && mousePos.y < maxY)
-        {
-            mPosition = mousePos;
-        }
-    }
 }
 
 void Cat::tap()

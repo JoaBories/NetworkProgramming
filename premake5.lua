@@ -63,7 +63,7 @@ project "Server"
 project "Client"
     location "Client"
 
-    kind "ConsoleApp"
+    --kind "ConsoleApp"
     staticruntime "Off"
     
     language "C++"
@@ -123,7 +123,9 @@ project "Client"
     }
 
     filter "configurations:Debug"
+        kind "ConsoleApp"
         symbols "On"
 
     filter "configurations:Release"
+        kind "WindowedApp"
         optimize "On"
