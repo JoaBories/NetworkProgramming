@@ -46,7 +46,7 @@ void Tchat::tapCat()
 
 void Tchat::receiveFromServer()
 {
-    while (SDLNet_CheckSockets(mSet, 1) == 1)
+    while (SDLNet_CheckSockets(mSet, 0) == 1)
     {
         const std::string msg = Net::receiveFrom(mServerSocket);
         if (!msg.empty())
@@ -129,6 +129,20 @@ void Tchat::submit(const std::string& input)
         if (command[0] == "/close")
         {
             mShouldQuit = true;
+        }
+        else if (command[0] == "/clear")
+        {
+            mChat.clear();
+        }
+        else if (command[0] == "/help")
+        {
+            addLine("Help:", mTheme.accentColor);
+            addLine("- /ip <server_ip>", mTheme.accentColor);
+            addLine("/skin <skin_name>", mTheme.accentColor);
+            addLine("/port <server_port>", mTheme.accentColor);
+            addLine("/connect <your_pseudo>", mTheme.accentColor);
+            addLine("/clear", mTheme.accentColor);
+            addLine("/disconnect", mTheme.accentColor);
         }
         else if (command[0] == "/ip" && command.size() > 1)
         {
@@ -391,12 +405,15 @@ void Tchat::draw() const
     
     ClearBackground(mTheme.mainColor);
     
-    float yAnchor = h*0.85f-mTheme.textSize-10 + mChatScroll;
-    for (size_t i = mChat.size()-1;; i--)
+    if (!mChat.empty())
     {
-        float offset = (float)(mChat.size()-1-i) * (mTheme.textSize + 1.0f);
-        drawLine(mChat[i].lText, yAnchor-offset, mChat[i].lColor);
-        if (i == 0) break;
+        float yAnchor = h*0.85f-mTheme.textSize-10 + mChatScroll;
+        for (size_t i = mChat.size()-1;; i--)
+        {
+            float offset = (float)(mChat.size()-1-i) * (mTheme.textSize + 1.0f);
+            drawLine(mChat[i].lText, yAnchor-offset, mChat[i].lColor);
+            if (i == 0) break;
+        }
     }
     
     DrawRectangleV({ 0, h*0.85f}, {w,    h}, mTheme.secondaryColor);  // bottom box
